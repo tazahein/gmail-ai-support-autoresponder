@@ -1,0 +1,135 @@
+{
+  "name": "AI Customer-Support Auto-Responder",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "maxResults": 1,
+        "filters": {
+          "labelIds": [
+            "Label_5022317583718708050"
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.4,
+      "position": [0, 0],
+      "id": "5cda2342-8c84-4ed7-bc4b-557eddff7f98",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ZBXJly5Sj9OFfPWA",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=A customer wrote in to support. Here are the details:\n\nCustomer name: {{ $('Gmail Trigger').item.json.from.value[0].name }}\nSubject: {{ $('Gmail Trigger').item.json.subject }}\nMessage:\n{{ $('Gmail Trigger').item.json.text }}\n\nWrite a warm acknowledgement reply following your instructions.",
+        "options": {
+          "systemMessage": "You are a customer support assistant. You write warm, professional acknowledgement replies to incoming customer emails.\n\nFollow these rules exactly:\n- Greet the customer by their first name if a name is provided; otherwise use \"Hi there,\".\n- Thank them for reaching out and confirm we have received their message.\n- Briefly restate their issue in one sentence so they know we understood it.\n- NEVER invent facts, order statuses, account details, refunds, or specific promises — you do not have access to any of those systems.\n- Reassure them that a member of our team will personally review their message and follow up within 24 hours.\n- Keep the reply to 3–5 short sentences: friendly, calm, and professional.\n- End with \"Best regards,\" on one line and \"The Support Team\" on the next.\n- Output ONLY the body text of the email reply. No subject line, no quotation marks, no explanation."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [208, 0],
+      "id": "6f1291cf-018f-4507-b884-f4b8986bd639",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "claude-sonnet-4-6",
+          "cachedResultName": "Claude Sonnet 4.6"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.5,
+      "position": [80, 208],
+      "id": "03941255-6b20-409f-b9c1-c7bb1671413d",
+      "name": "Anthropic Chat Model",
+      "credentials": {
+        "anthropicApi": {
+          "id": "lFXNGT0iE6096gj6",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "reply",
+        "messageId": "={{ $('Gmail Trigger').item.json.id }}",
+        "emailType": "text",
+        "message": "={{ $('AI Agent').item.json.output }}",
+        "options": {
+          "appendAttribution": false,
+          "replyToSenderOnly": true
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [560, 0],
+      "id": "23f4e87f-1415-4be5-bc02-33b611c54da0",
+      "name": "Gmail - Reply",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ZBXJly5Sj9OFfPWA",
+          "name": "Gmail account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Gmail - Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": []
+}

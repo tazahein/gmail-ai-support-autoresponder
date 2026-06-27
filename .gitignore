@@ -1,0 +1,36 @@
+# ---- Secrets & credentials (NEVER commit) ----
+.env
+.env.*
+*.env
+credentials.json
+*credentials*.json
+*.key
+*.pem
+secrets/
+.n8n/
+
+# ---- OS / system noise ----
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+ehthumbs.db
+
+# ---- Editor / IDE ----
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ---- Logs & temp ----
+*.log
+tmp/
+temp/
+.cache/
+
+# ---- Node (in case you add scripts later) ----
+node_modules/
+npm-debug.log*
